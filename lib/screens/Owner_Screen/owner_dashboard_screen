@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import '../login_screen.dart';
+import 'driver_management_list.dart';
+import 'van_management_list.dart';
+import 'manager_management_list.dart';
+import 'dispatcher_management_list.dart';
+import 'cooperative_management_list.dart';
+
+
+const Color colorEmerald = Color(0xFF1F7895);
+const Color colorBlue = Color(0xFF1D84B5);
+const Color colorLightBlue = Color(0xFFE9F1F7);
+
+class OwnerDashboard extends StatefulWidget {
+  final int terminalId;
+  final String terminalName;
+  final String managerUsername;
+
+  const OwnerDashboard({
+    super.key,
+    required this.terminalId,
+    required this.terminalName,
+    required this.managerUsername,
+  });
+
+  @override
+  State<OwnerDashboard> createState() => _OwnerDashboardState();
+}
+
+class _OwnerDashboardState extends State<OwnerDashboard> {
+  String _selectedMenu = "Drivers";
+
+  final List<Map<String, dynamic>> _menuItems = [
+    {"label": "Drivers", "icon": Icons.person},
+    {"label": "Dispatchers", "icon": Icons.group},
+    {"label": "Vans", "icon": Icons.directions_bus},
+    {"label": "Cargo Records", "icon": Icons.local_shipping},
+    {"label": "Dispatch Records", "icon": Icons.assignment},
+    {"label": "Cooperative", "icon": Icons.business},
+    {"label": "Membership Requests", "icon": Icons.pending},
+    {"label": "Manage Fare", "icon": Icons.monetization_on},
+    {"label": "Manage Managers", "icon": Icons.manage_accounts},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Row(
+        children: [
+          // Sidebar
+          Container(
+            width: 240,
+            color: colorBlue,
+            child: Column(
+              children: [
+                const SizedBox(height: 24),
+                const Text(
+                  "VanGo Owner",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const Divider(color: Colors.white54, height: 32),
+                Expanded(
+                  child: ListView(
+                    children: _menuItems.map((item) {
+                      return ListTile(
+                        leading: Icon(
+                          item["icon"],
+                          color: _selectedMenu == item["label"]
+                              ? Colors.white
+                              : Colors.white70,
+                        ),
+                        title: Text(
+                          item["label"],
+                          style: TextStyle(
+                            color: _selectedMenu == item["label"]
+                                ? Colors.white
+                                : Colors.white70,
+                            fontWeight: _selectedMenu == item["label"]
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ),
+                        selected: _selectedMenu == item["label"],
+                        onTap: () {
+                          setState(() {
+                            _selectedMenu = item["label"];
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.logout, color: Colors.white),
+                  title: const Text("Logout",
+                      style: TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const LoginScreen()),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          // Right side (Top bar + Content)
+          Expanded(
+            child: Column(
+              children: [
+                // Top bar
+                Container(
+                  height: 60,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _selectedMenu,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const CircleAvatar(
+                            backgroundImage:
+                                AssetImage("assets/images/vango.png"),
+                            radius: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                widget.managerUsername,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 14),
+                              ),
+                              const Text(
+                                "Owner",
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+
+                // Main content area
+                Expanded(
+                  child: Container(
+                    color: colorLightBlue,
+                    child: _buildContent(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Dynamically load content based on sidebar selection
+  Widget _buildContent() {
+    if (_selectedMenu == "Drivers") {
+      return DriverManagementList(terminalId: widget.terminalId);
+    } else if (_selectedMenu == "Dispatchers" ) {
+      return DispatcherManagementList(terminalId: widget.terminalId);
+    } else if (_selectedMenu == "Vans") {
+      return VanManagementList(terminalId: widget.terminalId);
+    } else if (_selectedMenu == "Cooperative") {
+      return CooperativeManagementList(terminalId: widget.terminalId);
+    } else if (_selectedMenu == "Manage Managers") {
+      return ManagerManagementList(terminalId: widget.terminalId);
+    }
+  
+
+    return Center(
+      child: Text(
+        "📄 $_selectedMenu Page (web style placeholder)",
+        style: const TextStyle(fontSize: 18, color: Colors.black54),
+      ),
+    );
+  }
+}
